@@ -63,6 +63,42 @@ vagrant version
 git --version
 ```
 
+## Lab Proxmox local (Vagrant)
+
+La VM Vagrant installe un **vrai Proxmox VE 9** (Debian 13) dans VirtualBox, avec
+virtualisation imbriquée : l'API est identique à celle d'un serveur réel.
+
+| Élément        | Valeur                                                        |
+|----------------|---------------------------------------------------------------|
+| Interface web / API | `https://192.168.56.20:8006` (certificat auto-signé)      |
+| Nœud           | `pve`                                                         |
+| Compte web     | `root` / `proxmox`, realm *Linux PAM*                         |
+| Jeton API      | `terraform@pve!terraform` (rôle Administrator, lab uniquement) |
+| Stockages      | `local` (iso, snippets, import, vztmpl, backup), `local-lvm` (LVM-thin, disques VM) |
+| Réseau         | `vmbr0` = 192.168.56.0/24 (host-only), passerelle des VM : `192.168.56.20` (NAT vers Internet) |
+
+Les VM créées sur `vmbr0` sont joignables directement depuis le poste hôte.
+Évitez les adresses `.1` (hôte) et `.20` (Proxmox).
+
+```bash
+vagrant up                      # ~15 min, 2 reboots automatiques (plugin vagrant-reload)
+./scripts/get-api-env.sh        # récupère le jeton dans .proxmox.env (gitignoré)
+source .proxmox.env             # exporte PROXMOX_VE_* lus par le provider bpg/proxmox
+
+curl -sk -H "Authorization: PVEAPIToken=${PROXMOX_VE_API_TOKEN}" \
+  "${PROXMOX_VE_ENDPOINT}api2/json/nodes" | jq
+```
+
+Variables surchargeables au `vagrant up` : `PVE_IP`, `PVE_MEMORY` (8192),
+`PVE_CPUS` (4), `PVE_DATA_DISK_GB` (100), `PVE_ROOT_PASSWORD`.
+
+Rejouer seulement la configuration (stockage, jeton) : `vagrant provision --provision-with pve-config`
+(le jeton est régénéré, relancer `get-api-env.sh`).
+
+Avec ces variables d'environnement, le bloc provider peut rester vide :
+`provider "proxmox" {}`, le provider bpg lit `PROXMOX_VE_*` (y compris l'accès SSH root
+nécessaire aux snippets cloud-init).
+
 ## Organisation du dépôt
 
 Exemple d'arborescence :

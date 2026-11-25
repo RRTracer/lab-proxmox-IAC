@@ -1,0 +1,14 @@
+# Vagrant
+.vagrant/
+
+# Identifiants API du lab
+.proxmox.env
+*.env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
