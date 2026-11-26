@@ -12,3 +12,4 @@
 *.tfvars
 !*.tfvars.example
 crash.log
+terraform/.terraform.lock.hcl

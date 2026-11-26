@@ -49,7 +49,7 @@ iface vmbr0 inet static
     bridge-stp off
     bridge-fd 0
     post-up   echo 1 > /proc/sys/net/ipv4/ip_forward
-    post-up   iptables -t nat -A POSTROUTING -s ${PVE_IP%.*}.0/24 -o ${NAT_IF} -j MASQUERADE
+    post-up   iptables -t nat -C POSTROUTING -s ${PVE_IP%.*}.0/24 -o ${NAT_IF} -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s ${PVE_IP%.*}.0/24 -o ${NAT_IF} -j MASQUERADE
     post-down iptables -t nat -D POSTROUTING -s ${PVE_IP%.*}.0/24 -o ${NAT_IF} -j MASQUERADE
 
 source /etc/network/interfaces.d/*
